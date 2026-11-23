@@ -14,9 +14,9 @@ import Tentang from "./components/Tentang";
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 const DATA_AWAL = [
-  { id: 1, nama: "Andi", nim: "2024001" },
-  { id: 2, nama: "Budi", nim: "2024002" },
-  { id: 3, nama: "Citra", nim: "2024003" },
+  { id: 1, nama: "Andi", nim: "2024001", kelas: "", jenisKelamin: "" },
+  { id: 2, nama: "Budi", nim: "2024002", kelas: "", jenisKelamin: "" },
+  { id: 3, nama: "Citra", nim: "2024003", kelas: "", jenisKelamin: "" },
 ];
 
 function DaftarMahasiswaPage() {
