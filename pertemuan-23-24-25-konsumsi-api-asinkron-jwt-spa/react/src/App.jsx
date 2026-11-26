@@ -25,9 +25,13 @@ function DaftarMahasiswaPage() {
 
   useEffect(() => {
     // TODO: panggil api.get('/mahasiswa')
+    api.get('/mahasiswa')
     // TODO: .then((res) => setMahasiswa(res.data.data))
+    .then((res) => setMahasiswa(res.data.data))
     // TODO: .catch(() => setError('Gagal memuat data mahasiswa'))
+    .catch(() => setError('Gagal memuat data mahasiswa'))
     // TODO: .finally(() => setLoading(false))
+    .finally(() => setLoading(false))
   }, []);
 
   async function handleTambah(mahasiswaBaru) {
@@ -35,6 +39,12 @@ function DaftarMahasiswaPage() {
     // TODO: const res = await api.post('/mahasiswa', mahasiswaBaru)
     // TODO: setMahasiswa((prev) => [...prev, res.data])
     // TODO: pada catch, tampilkan alert('Gagal menambah data (pastikan Anda sudah login)')
+    try {
+      const res = await api.post('/mahasiswa', mahasiswaBaru);
+      setMahasiswa((prev) => [...prev, res.data]);
+    } catch (err) {
+      alert('Gagal menambah data (pastikan Anda sudah login)');
+    }
   }
 
   function handleLogout() {
