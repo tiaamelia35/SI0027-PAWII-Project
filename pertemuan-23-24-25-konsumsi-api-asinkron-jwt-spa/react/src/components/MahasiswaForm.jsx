@@ -1,7 +1,7 @@
 // Mini Project - Pertemuan 23-24-25: Controlled form dengan validasi sisi klien (sudah lengkap dari Pertemuan 21-22)
 // onTambah kini memanggil API sungguhan lewat Axios di App.jsx.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 function validate(form) {
   const errors = {};
@@ -10,10 +10,29 @@ function validate(form) {
   return errors;
 }
 
-function MahasiswaForm({ onTambah }) {
+function MahasiswaForm({
+  onTambah,
+  mahasiswaDiedit,
+  onSimpanEdit,
+  onBatalEdit
+}) {
   const [form, setForm] = useState({ nama: "", nim: "" });
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
+
+  useEffect(() => {
+    if (mahasiswaDiedit) {
+      setForm({
+        nama: mahasiswaDiedit.nama,
+        nim: mahasiswaDiedit.nim
+      });
+    } else {
+      setForm({ nama: "", nim: "" });
+    }
+
+    setErrors({});
+    setTouched({});
+  }, [mahasiswaDiedit]);
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -23,20 +42,33 @@ function MahasiswaForm({ onTambah }) {
   function handleBlur(e) {
     const { name } = e.target;
     setTouched((prev) => ({ ...prev, [name]: true }));
-    setErrors(validate({ ...form }));
+    setErrors(validate(form));
+  }
+
+  function handleBatal() {
+    setForm({ nama: "", nim: "" });
+    setErrors({});
+    setTouched({});
+    onBatalEdit();
   }
 
   function handleSubmit(e) {
     e.preventDefault();
+
     const validationErrors = validate(form);
     setErrors(validationErrors);
     setTouched({ nama: true, nim: true });
+
     if (Object.keys(validationErrors).length > 0) return;
 
-    onTambah({ ...form });
-    setForm({ nama: "", nim: "" });
-    setTouched({});
-    setErrors({});
+    if (mahasiswaDiedit) {
+      onSimpanEdit({ ...form });
+    } else {
+      onTambah({ ...form });
+      setForm({ nama: "", nim: "" });
+      setTouched({});
+      setErrors({});
+    }
   }
 
   return (
@@ -49,7 +81,9 @@ function MahasiswaForm({ onTambah }) {
           onChange={handleChange}
           onBlur={handleBlur}
         />
-        {touched.nama && errors.nama && <span className="error">{errors.nama}</span>}
+        {touched.nama && errors.nama && (
+          <span className="error">{errors.nama}</span>
+        )}
       </div>
 
       <div className="field">
@@ -60,12 +94,20 @@ function MahasiswaForm({ onTambah }) {
           onChange={handleChange}
           onBlur={handleBlur}
         />
-        {touched.nim && errors.nim && <span className="error">{errors.nim}</span>}
+        {touched.nim && errors.nim && (
+          <span className="error">{errors.nim}</span>
+        )}
       </div>
 
       <button type="submit" disabled={Object.keys(validate(form)).length > 0}>
-        Tambah
+        {mahasiswaDiedit ? "Simpan" : "Tambah"}
       </button>
+
+      {mahasiswaDiedit && (
+        <button type="button" onClick={handleBatal}>
+          Batal
+        </button>
+      )}
     </form>
   );
 }

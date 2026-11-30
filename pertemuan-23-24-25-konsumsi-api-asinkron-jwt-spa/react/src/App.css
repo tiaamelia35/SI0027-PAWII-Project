@@ -158,3 +158,17 @@
   color: #999;
   text-align: center;
 }
+
+.card button {
+  padding: 6px 16px;
+  font-size: 13px;
+  border: 1px solid #d0d0d5;
+  border-radius: 6px;
+  background: #fff;
+  color: #1a1a1a;
+  cursor: pointer;
+}
+
+.card button + button {
+  margin-left: 8px;
+}

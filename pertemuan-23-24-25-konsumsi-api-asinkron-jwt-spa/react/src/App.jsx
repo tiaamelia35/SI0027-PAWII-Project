@@ -21,29 +21,79 @@ function DaftarMahasiswaPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [keyword, setKeyword] = useState("");
-  const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem("token"));
+  const [isLoggedIn, setIsLoggedIn] = useState(
+    !!localStorage.getItem("token")
+  );
+  const [mahasiswaDiedit, setMahasiswaDiedit] = useState(null);
 
   useEffect(() => {
-    // TODO: panggil api.get('/mahasiswa')
-    api.get('/mahasiswa')
-    // TODO: .then((res) => setMahasiswa(res.data.data))
-    .then((res) => setMahasiswa(res.data.data))
-    // TODO: .catch(() => setError('Gagal memuat data mahasiswa'))
-    .catch(() => setError('Gagal memuat data mahasiswa'))
-    // TODO: .finally(() => setLoading(false))
-    .finally(() => setLoading(false))
+    api.get("/mahasiswa")
+      .then((res) => {
+        console.log("Respons API Mahasiswa:", res.data);
+        setMahasiswa(res.data.data);
+      })
+      .catch(() => setError("Gagal memuat data mahasiswa"))
+      .finally(() => setLoading(false));
   }, []);
 
   async function handleTambah(mahasiswaBaru) {
-    // TODO: bungkus dengan try/catch
-    // TODO: const res = await api.post('/mahasiswa', mahasiswaBaru)
-    // TODO: setMahasiswa((prev) => [...prev, res.data])
-    // TODO: pada catch, tampilkan alert('Gagal menambah data (pastikan Anda sudah login)')
     try {
-      const res = await api.post('/mahasiswa', mahasiswaBaru);
+      const res = await api.post("/mahasiswa", mahasiswaBaru);
       setMahasiswa((prev) => [...prev, res.data]);
     } catch (err) {
-      alert('Gagal menambah data (pastikan Anda sudah login)');
+      const pesan =
+        err.response?.data?.message || "Gagal menambah data mahasiswa";
+      alert(pesan);
+    }
+  }
+
+  function handleEdit(m) {
+    console.log("Mahasiswa yang dipilih:", m);
+    setMahasiswaDiedit(m);
+  }
+
+  async function handleHapus(m) {
+    const yakin = window.confirm(
+      `Apakah Anda yakin ingin menghapus ${m.nama}?`
+    );
+
+    if (!yakin) return;
+
+    try {
+      await api.delete(`/mahasiswa/${m._id}`);
+
+      setMahasiswa((prev) =>
+        prev.filter((mhs) => mhs._id !== m._id)
+      );
+
+      if (mahasiswaDiedit && mahasiswaDiedit._id === m._id) {
+        setMahasiswaDiedit(null);
+      }
+    } catch (err) {
+      const pesan =
+        err.response?.data?.message || "Gagal menghapus data mahasiswa";
+      alert(pesan);
+    }
+  }
+
+  async function handleSimpanEdit(data) {
+    try {
+      const res = await api.put(
+        `/mahasiswa/${mahasiswaDiedit._id}`,
+        data
+      );
+
+      setMahasiswa((prev) =>
+        prev.map((m) =>
+          m._id === mahasiswaDiedit._id ? res.data : m
+        )
+      );
+
+      setMahasiswaDiedit(null);
+    } catch (err) {
+      const pesan =
+        err.response?.data?.message || "Gagal mengubah data mahasiswa";
+      alert(pesan);
     }
   }
 
@@ -60,7 +110,13 @@ function DaftarMahasiswaPage() {
     <>
       {isLoggedIn ? (
         <>
-          <MahasiswaForm onTambah={handleTambah} />
+          <MahasiswaForm
+            onTambah={handleTambah}
+            mahasiswaDiedit={mahasiswaDiedit}
+            onSimpanEdit={handleSimpanEdit}
+            onBatalEdit={() => setMahasiswaDiedit(null)}
+          />
+
           <button className="logout-button" onClick={handleLogout}>
             Logout
           </button>
@@ -73,9 +129,19 @@ function DaftarMahasiswaPage() {
 
       {loading && <p>Memuat...</p>}
       {error && <p className="error">{error}</p>}
-      {!loading && !error && <MahasiswaList mahasiswa={mahasiswaTersaring} />}
 
-      <footer className="env-footer">Terhubung ke: {API_BASE_URL}</footer>
+      {!loading && !error && (
+        <MahasiswaList
+          mahasiswa={mahasiswaTersaring}
+          isLoggedIn={isLoggedIn}
+          onEdit={handleEdit}
+          onHapus={handleHapus}
+        />
+      )}
+
+      <footer className="env-footer">
+        Terhubung ke: {API_BASE_URL}
+      </footer>
     </>
   );
 }
